@@ -1,0 +1,18 @@
+plugins { id 'com.android.application' version '8.12.0' }
+android {
+    namespace 'com.orzcat.quotaring'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.orzcat.quotaring'
+        minSdk 26
+        targetSdk 36
+        versionCode 4
+        versionName "1.2.0"
+    }
+    buildFeatures { buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+dependencies { implementation 'com.google.zxing:core:3.5.4' }
