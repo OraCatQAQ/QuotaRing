@@ -23,7 +23,11 @@ fi
 xcodebuild -project apple/QuotaRing.xcodeproj -scheme "$scheme" -configuration Release -destination "$platform" -derivedDataPath "$ROOT/.build/Derived-$target" "${options[@]}" build > ".build/xcode-$target.log" 2>&1 || { grep -E 'error:|warning:|FAILED' ".build/xcode-$target.log" | tail -30; exit 1; }
 if [ "$target" = mac ]; then
   ditto ".build/Derived-mac/Build/Products/Release/$scheme.app" "dist/$scheme.app"
-  # Xcode can skip signing the parent during an incremental Go-only change.
+  # Remove local source paths and debug symbols before ad-hoc signing for distribution.
+  widget="dist/$scheme.app/Contents/PlugIns/QuotaRingWidget.appex"
+  xcrun strip -S "$widget/Contents/MacOS/QuotaRingWidget"
+  xcrun strip -S "dist/$scheme.app/Contents/MacOS/$scheme"
+  codesign --force --sign - --options runtime --timestamp=none --entitlements apple/Info/Widget.entitlements "$widget"
   codesign --force --sign - --options runtime --timestamp=none "dist/$scheme.app"
   codesign --verify --deep --strict "dist/$scheme.app"
   ditto -c -k --keepParent "dist/$scheme.app" "dist/QuotaRing-Mac.zip"

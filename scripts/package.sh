@@ -23,6 +23,7 @@ with (root/"SHA256SUMS").open("w") as f:
         target=root/name
         with ZipFile(target) as pkg:
             assert pkg.testzip() is None
+            assert all(b"/Users/" not in pkg.read(x) for x in pkg.namelist() if "/Contents/MacOS/" in x)
             assert all(not set(Path(x).parts).intersection({"web","identity.json","QuotaRing-test.png",".build"}) for x in pkg.namelist())
         print(hashlib.sha256(target.read_bytes()).hexdigest(),"  ",name,file=f,sep="")
 PY
